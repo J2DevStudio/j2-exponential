@@ -56,7 +56,23 @@ The project uses a custom Tailwind configuration (`tailwind.config.ts`) with:
   ```
 
 - **Custom Animations and Keyframes**:
+
   - `cursor-blink`: Main Hero section for emphasis
+
+- **Animation Strategy**:
+
+Outer Circle Rotation:
+Each icon is wrapped in an outer motion.div which is responsible for its circular movement around the central Logo component.
+The initial rotate property for each icon's container is set based on the rotate value from the logos array (e.g., 0, 45, 90 degrees). This initially positions each icon at its starting point on the circle.
+The animate property then defines a sequence of rotate values, incrementally rotating the container by 360 degrees over a duration of 10 seconds, with repeat: Infinity for continuous animation. This creates the orbital path.
+
+Icon Upright Correction:
+Nested inside the outer motion.div is a second motion.div that holds the Image of the icon.
+This inner motion.div has its own initial and animate rotate properties, which are set to the negative of the outer container's rotation. For example, if the outer container rotates by 45 degrees, this inner div rotates by -45 degrees.
+This counter-rotation ensures that even as the parent container orbits, the actual icon Image remains visually upright relative to the viewport, preventing it from rotating along with the orbit.
+
+Positioning:
+The left-0 and top-1/4 classes on this inner motion.div are crucial for placing the icon on the outer edge of the orbital path, with left-0 ensuring it's at the left extreme of its parent's bounding box and top-1/4 adjusting its vertical position to align with the outer circle. The -translate-x-1/2 -translate-y-1/2 further helps in precise centering of the icon itself within that designated point.
 
 ### Global CSS Configuration
 

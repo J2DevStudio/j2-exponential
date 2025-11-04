@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import AshwinSantiago from "@/assets/images/ashwin-santiago.jpg";
 import AlecWhitten from "@/assets/images/alec-whitten.jpg";
 import ReneWells from "@/assets/images/rene-wells.jpg";
@@ -10,6 +10,7 @@ import { SectionContent } from "@/components/SectionContent";
 import Image from "next/image";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faQuoteLeft } from "@fortawesome/free-solid-svg-icons";
+import { motion, AnimatePresence } from "framer-motion";
 
 export const testimonials = [
   {
@@ -43,24 +44,29 @@ export const testimonials = [
 ];
 
 // This is to select only one testimonial to render from the array ^^ to show while designing
-const SELECTED_TESTIMONIAL_INDEX = 0;
+//const SELECTED_TESTIMONIAL_INDEX = 0;
 // using this strategy, the <React.Fragment> is needed to move the key outside the conditional render
 
 export const Testimonials = () => {
+  const [testimonialIndex, setTestimonialIndex] = useState(0);
   return (
     <section id="testimonials">
       <div className="container">
         <SectionBorder borderTop>
           <SectionContent>
-            <div className="border-gradient rounded-3xl px-6 md:px-10 lg:px-16 py-16 lg:py-24 relative flex flex-col md:flex-row items-center gap-12 md:mx-10 lg:mx-20">
+            <div className="border-gradient rounded-3xl px-6 md:px-10 lg:px-16 py-16 lg:py-24 relative flex flex-col md:flex-row gap-12 md:mx-10 lg:mx-20">
               <FontAwesomeIcon
                 icon={faQuoteLeft}
                 className="absolute size-20 text-violet-400 top-0 left-6 md:left-10 lg:left-16 -translate-y-1/2"
               />
-              {testimonials.map((testimonial, index) => (
-                <React.Fragment key={testimonial.name}>
-                  {SELECTED_TESTIMONIAL_INDEX === index && (
-                    <blockquote
+              <AnimatePresence mode="wait">
+                {testimonials.map((testimonial, index) =>
+                  testimonialIndex === index ? (
+                    <motion.blockquote
+                      initial={{ opacity: 0, y: 25 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 25 }}
+                      transition={{ duration: 0.2 }}
                       key={testimonial.name}
                       className="flex flex-col lg:flex-row gap-12"
                     >
@@ -78,24 +84,23 @@ export const Testimonials = () => {
                           {testimonial.title}
                         </div>
                       </cite>
-                    </blockquote>
-                  )}
-                </React.Fragment>
-              ))}
-              <div
-                id="navSlider"
-                className="flex md:flex-col gap-2 justify-center"
-              >
+                    </motion.blockquote>
+                  ) : null
+                )}
+              </AnimatePresence>
+              <div id="navSlider" className="flex md:flex-col gap-2">
                 {testimonials.map((testimonial, index) => (
                   <div
                     key={testimonial.name}
                     className="size-6 relative isolate inline-flex items-center justify-center"
+                    onClick={() => setTestimonialIndex(index)}
                   >
-                    {SELECTED_TESTIMONIAL_INDEX === index && (
-                      <div
+                    {testimonialIndex === index && (
+                      <motion.div
                         id="navDotOutline"
                         className="absolute border-gradient size-full rounded-full -z-10"
-                      ></div>
+                        layoutId="testionial-dot"
+                      ></motion.div>
                     )}
                     <div
                       id="navDot"

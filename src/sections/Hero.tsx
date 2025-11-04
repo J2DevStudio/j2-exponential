@@ -2,19 +2,58 @@
 
 import robotImg from "@/assets/images/robot.jpg";
 import underlineImage from "@/assets/images/underline.svg?url";
-import Loader from "@/assets/images/loader.svg";
+import Loader from "@/assets/images/loader-animated.svg";
 import Image from "next/image";
 import { Button } from "@/components/Button";
 import { Orbit } from "@/components/Orbit";
 import { Planet } from "@/components/Planet";
 import { SectionBorder } from "@/components/SectionBorder";
 import starsBG from "@/assets/images/stars.png";
-import { motion, useScroll, useTransform } from "framer-motion";
+import {
+  motion,
+  useMotionValue,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 //import { useMotionValueEvent } from "framer-motion";
-import { useRef } from "react";
+import { useRef, useState, useEffect } from "react";
 import { SectionContent } from "@/components/SectionContent";
 
+export const useMousePosition = () => {
+  const [innerWidth, setInnerWidth] = useState(1);
+  const [innerHeight, setInnerHeight] = useState(1);
+  const clientX = useMotionValue(0);
+  const clientY = useMotionValue(0);
+  const xProgress = useTransform(clientX, [0, innerWidth], [0, 1]);
+  const yProgress = useTransform(clientY, [0, innerHeight], [0, 1]);
+
+  // useMotionValueEvent(clientX, "change", (latest) => {
+  //   console.log("clientX", latest);
+  // });
+
+  useEffect(() => {
+    setInnerWidth(window.innerWidth);
+    setInnerHeight(window.innerHeight);
+
+    window.addEventListener("resize", () => {
+      setInnerWidth(window.innerWidth);
+      setInnerHeight(window.innerHeight);
+    });
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener("mousemove", (e) => {
+      clientX.set(e.clientX);
+      clientY.set(e.clientY);
+    });
+  });
+
+  return { xProgress, yProgress };
+};
+
 export const Hero = () => {
+  const { xProgress, yProgress } = useMousePosition();
   const sectionRef = useRef(null);
 
   const { scrollYProgress } = useScroll({
@@ -34,8 +73,20 @@ export const Hero = () => {
     [-300, 300]
   );
 
+  const transformedY = useTransform(scrollYProgress, [0, 1], [-200, 200]);
+
+  const springX = useSpring(xProgress);
+  const springY = useSpring(yProgress);
+
+  const translateLargeX = useTransform(springX, [0, 1], ["-25%", "25%"]);
+  const translateLargeY = useTransform(springY, [0, 1], ["-25%", "25%"]);
+  const translateMediumX = useTransform(springX, [0, 1], ["-50%", "50%"]);
+  const translateMediumY = useTransform(springY, [0, 1], ["-50%", "50%"]);
+  const translateSmallX = useTransform(springX, [0, 1], ["-200%", "200%"]);
+  const translateSmallY = useTransform(springY, [0, 1], ["-200%", "200%"]);
+
   return (
-    <section id="hero">
+    <section id="hero" ref={sectionRef}>
       <div className="container">
         <SectionBorder>
           <SectionContent className="relative isolate [mask-image:linear-gradient(to_bottom,transparent,black_10%,black_90%,transparent)]">
@@ -99,29 +150,60 @@ export const Hero = () => {
               </div>
               <div className="relative isolate max-w-5xl mx-auto">
                 <div className="absolute left-1/2 top-0">
-                  <Planet
-                    size="lg"
-                    color="violet"
-                    className="-translate-x-[316px] -translate-y-[76px] rotate-135"
-                  />
-                  <Planet
-                    size="lg"
-                    color="violet"
-                    className="translate-x-[334px] -translate-y-[188px] -rotate-135"
-                  />
-                  <Planet
-                    size="sm"
-                    color="fuchsia"
-                    className="-translate-x-[508px] -translate-y-[372px] rotate-135"
-                  />
-                  <Planet
-                    size="md"
-                    color="teal"
-                    className="translate-x-[488px] -translate-y-[342px] -rotate-135"
-                  />
+                  <motion.div
+                    style={{
+                      x: translateLargeX,
+                      y: translateLargeY,
+                    }}
+                  >
+                    <Planet
+                      size="lg"
+                      color="violet"
+                      className="-translate-x-[316px] -translate-y-[76px] rotate-135"
+                    />
+                  </motion.div>
+                  <motion.div
+                    style={{
+                      x: translateLargeX,
+                      y: translateLargeY,
+                    }}
+                  >
+                    <Planet
+                      size="lg"
+                      color="violet"
+                      className="translate-x-[334px] -translate-y-[188px] -rotate-135"
+                    />
+                  </motion.div>
+                  <motion.div
+                    style={{
+                      x: translateSmallX,
+                      y: translateSmallY,
+                    }}
+                  >
+                    <Planet
+                      size="sm"
+                      color="fuchsia"
+                      className="-translate-x-[508px] -translate-y-[372px] rotate-135"
+                    />
+                  </motion.div>
+                  <motion.div
+                    style={{
+                      x: translateMediumX,
+                      y: translateMediumY,
+                    }}
+                  >
+                    <Planet
+                      size="md"
+                      color="teal"
+                      className="translate-x-[488px] -translate-y-[342px] -rotate-135"
+                    />
+                  </motion.div>
                 </div>
                 <div className="absolute left-0 z-10 top-[30%] -translate-x-10 hidden lg:block">
-                  <div className="bg-gray-800/70 backdrop-blur-md border border-gray-700 rounded-xl p-4 w-72">
+                  <motion.div
+                    className="bg-gray-800/70 backdrop-blur-md border border-gray-700 rounded-xl p-4 w-72"
+                    style={{ y: transformedY }}
+                  >
                     <div>
                       Can you generate an incredible frontend dev video
                       tutorial?
@@ -129,10 +211,13 @@ export const Hero = () => {
                     <div className="text-right text-gray-400/75 text-sm font-semibold">
                       1m ago
                     </div>
-                  </div>
+                  </motion.div>
                 </div>
                 <div className="absolute right-0 z-10 top-[50%] translate-x-10 hidden lg:block">
-                  <div className="bg-gray-800/70 backdrop-blur-md border border-gray-700 rounded-xl p-4 w-72">
+                  <motion.div
+                    className="bg-gray-800/70 backdrop-blur-md border border-gray-700 rounded-xl p-4 w-72"
+                    style={{ y: transformedY }}
+                  >
                     <div className="">
                       <strong>Exponential: &nbsp;</strong> I created one based
                       on highly-ranked videos found across YouTube.
@@ -140,7 +225,7 @@ export const Hero = () => {
                     <div className="text-right text-gray-400/75 text-sm font-semibold">
                       Just now
                     </div>
-                  </div>
+                  </motion.div>
                 </div>
                 {/* <div className="relative">  need this extra DIV because of the overflow-hidden containing the robot image and the planets bound to the top of the image - the folating elemetns are just outside it ^^^*/}
                 <div className="relative flex mt-20 rounded-2xl border-2 overflow-hidden border-gradient">
@@ -149,7 +234,8 @@ export const Hero = () => {
                     <div className="bg-gray-950/80 flex items-center gap-4 px-4 py-2 rounded-2xl w-[320]">
                       <Loader className="text-violet-400" />
                       <div className="font-semibold text-xl text-gray-100">
-                        AI is working<span> | </span>
+                        AI is generating
+                        <span className="animate-cursor-blink"> | </span>
                       </div>
                     </div>
                   </div>
