@@ -1,3 +1,5 @@
+"use client";
+
 import slackLogo from "../assets/images/slack-logo.png";
 import dockerLogo from "../assets/images/docker-logo.png";
 import figmaLogo from "../assets/images/figma-logo.png";
@@ -14,6 +16,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCircleCheck } from "@fortawesome/free-solid-svg-icons";
 import { Logo } from "@/components/Logo";
 import Image from "next/image";
+import { motion } from "framer-motion";
 
 export const features = [
   "Effortless integration",
@@ -86,7 +89,9 @@ export const Features = () => {
                     </li>
                   ))}
                 </ul>
-                <Button className="mt-16">Try it now</Button>
+                <Button className="mt-16" variant="primary">
+                  Try it now
+                </Button>
               </div>
               <div id="featuresGraph" className="flex justify-center">
                 <div className="size-[270px] md:size-[450px] relative flex flex-shrink-0">
@@ -100,17 +105,68 @@ export const Features = () => {
                     <Logo className="size-24" />
                   </div>
                   {logos.map(({ src, alt, rotate }) => (
-                    <div
+                    // CIRCLE ROTATION
+                    <motion.div
                       className="absolute inset-0"
-                      style={{
-                        transform: `rotate(${rotate}deg)`,
+                      initial={{ rotate: rotate }}
+                      animate={{
+                        rotate: [
+                          rotate,
+                          rotate + 45,
+                          rotate + 45,
+                          rotate + 90,
+                          rotate + 90,
+                          rotate + 135,
+                          rotate + 135,
+                          rotate + 180,
+                          rotate + 180,
+                          rotate + 225,
+                          rotate + 225,
+                          rotate + 270,
+                          rotate + 270,
+                          rotate + 315,
+                          rotate + 315,
+                          rotate + 360,
+                          rotate + 360,
+                        ],
+                      }}
+                      transition={{
+                        repeat: Infinity,
+                        duration: 10,
                       }}
                       key={alt}
                     >
-                      <div
-                        className="absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-45 inline-flex size-10 md:size-14 items-center justify-center border border-[var(--color-border)] rounded-lg bg-gray-950"
-                        style={{
-                          transform: `translate(-50%, -50%) rotate(-${rotate}deg)`,
+                      {/* LOGO STAY UPRIGHT */}
+                      <motion.div
+                        className="absolute left-0 top-1/4 -translate-x-1/2 -translate-y-1/2 -rotate-45 inline-flex size-10 md:size-14 items-center justify-center border border-[var(--color-border)] rounded-lg bg-gray-950"
+                        initial={{
+                          translate: "translate -50% -50%",
+                          rotate: -rotate,
+                        }}
+                        animate={{
+                          rotate: [
+                            -rotate,
+                            -rotate - 45,
+                            -rotate - 45,
+                            -rotate - 90,
+                            -rotate - 90,
+                            -rotate - 135,
+                            -rotate - 135,
+                            -rotate - 180,
+                            -rotate - 180,
+                            -rotate - 225,
+                            -rotate - 225,
+                            -rotate - 270,
+                            -rotate - 270,
+                            -rotate - 315,
+                            -rotate - 315,
+                            -rotate - 360,
+                            -rotate - 360,
+                          ],
+                        }}
+                        transition={{
+                          repeat: Infinity,
+                          duration: 10,
                         }}
                       >
                         <Image
@@ -118,8 +174,8 @@ export const Features = () => {
                           alt={alt}
                           className="size-6 md:size-9"
                         />
-                      </div>
-                    </div>
+                      </motion.div>
+                    </motion.div>
                   ))}
                 </div>
               </div>
